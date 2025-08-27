@@ -2,7 +2,7 @@
 #include <string>
 using namespace std;
 
-// ================= Node =================
+// trie node
 struct Node {
     Node* links[26];
     bool flag = false;
@@ -28,7 +28,7 @@ struct Node {
     }
 };
 
-// ================= Trie =================
+// trie structure
 struct Trie {
     Node* root;
 
@@ -36,7 +36,7 @@ struct Trie {
         root = new Node();
     }
 
-    // Insert word
+    // function for inserting a word
     void ins_word(string word) {
         Node* node = root;
         for (int i = 0; i < word.size(); i++) {
@@ -48,7 +48,7 @@ struct Trie {
         node->setEOW();
     }
 
-    // Spell check
+    // function for searching a word
     bool s_word(string word) {
         Node* node = root;
         for (int i = 0; i < word.size(); i++) {
@@ -60,7 +60,7 @@ struct Trie {
         return node->isEOW();
     }
 
-    // Collect words with given prefix
+    // collect words for autocomplete
     void f_word(Node* curr, string path, string sugg[], int &total) {
         if (curr->isEOW()) {
             sugg[total++] = path;
@@ -72,7 +72,7 @@ struct Trie {
         }
     }
 
-    // Autocomplete
+    // function for autocomplete
     int auto_c(string start, string sugg[], int maxLimit) {
         Node* curr = root;
         int total = 0;
@@ -89,7 +89,7 @@ struct Trie {
         return total;
     }
 
-    // Edit distance
+    // function for edit distance
     int editDistance(string a, string b) {
         int n = a.size(), m = b.size();
         int t[n+1][m+1];
@@ -99,13 +99,14 @@ struct Trie {
                 if (i == 0) t[i][j] = j;
                 else if (j == 0) t[i][j] = i;
                 else if (a[i-1] == b[j-1]) t[i][j] = t[i-1][j-1];
-                else t[i][j] = 1 + min({t[i-1][j], t[i][j-1], t[i-1][j-1]});
+               else t[i][j] = 1 + min(t[i-1][j], min(t[i][j-1], t[i-1][j-1]));
             }
         }
         return t[n][m];
     }
 
-    // Collect all words in dictionary
+    // collecting all the words for aut
+
     void collect_words(Node* node, string path, string words[], int &count) {
         if (node->isEOW()) {
             words[count++] = path;
@@ -117,7 +118,7 @@ struct Trie {
         }
     }
 
-    // a_corr (edit distance <= 3)
+    // function for autocoreect  if(edit distance <= 3)
     int a_corr(string word, string sugg[]) {
         string dict[1000];
         int count = 0;
@@ -135,17 +136,22 @@ struct Trie {
     }
 };
 
-// ================= Main =================
-int main() {
-    Trie trie;
-    int n, q;
-    cin >> n >> q;
-
+// reading input words
+void readWords(Trie &trie, int n) {
     for (int i = 0; i < n; i++) {
         string word;
         cin >> word;
         trie.ins_word(word);
     }
+}
+
+// main function
+int main() {
+    Trie trie;
+    int n, q;
+    cin >> n >> q;
+    
+    readWords(trie, n);
 
     for (int i = 0; i < q; i++) {
         int op;

@@ -169,9 +169,12 @@ Mat toMat(int*** img_mat, int img_h, int img_w) {
     return out;
 }
 
+// resizing functions
 
 void hor_res(int***& img_mat, int& img_h, int& img_w, int target_w, int target_h) {
+
      // horizontal resizing
+
     while (img_h > target_h) {
         int*** ene = calc_eng(img_mat, img_h, img_w);
         int*** dp  = allocate_mat(img_h, img_w, 1);
@@ -193,6 +196,7 @@ void hor_res(int***& img_mat, int& img_h, int& img_w, int target_w, int target_h
 }
 
 void ver_res(int***& img_mat, int& img_h, int& img_w, int target_w, int target_h) {
+
     // vertical resizing
     while (img_w > target_w) {
         int*** ene = calc_eng(img_mat, img_h, img_w);
@@ -235,6 +239,8 @@ int main(int arg_count, char* argv[]) {
     int target_w = atoi(argv[2]);
     int target_h = atoi(argv[3]);
 
+
+    // allocation of matrix for image
     int*** img_mat = new int**[img_h];
     for (int i = 0; i < img_h; i++) {
         img_mat[i] = new int*[img_w];
@@ -246,18 +252,24 @@ int main(int arg_count, char* argv[]) {
             img_mat[i][j][2] = pixel[0];
         }
     }
-
+    // callign the function for horizontal and vertical resizing
     hor_res(img_mat, img_h, img_w, target_w, target_h);
     ver_res(img_mat, img_h, img_w, target_w, target_h);
 
     Mat final_out = toMat(img_mat, img_h, img_w);
-    string out_name = "out_" + name_of_file;
+
+    // Extract file name from path
+    size_t pos = name_of_file.find_last_of("/\\");
+    string file_n = (pos == string::npos) ? name_of_file : name_of_file.substr(pos + 1);
+    
+    // saving the output image
+    string out_name = "out_" + file_n;
     imwrite(out_name, final_out);
 
      
-
+    // display the final output
     imshow("Final Seam Carved Image", final_out);
-    waitKey(0);   // waits indefinitely until you press a key
+    waitKey(0);   
     destroyAllWindows();
 
     return 0;
